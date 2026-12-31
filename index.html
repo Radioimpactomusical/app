@@ -107,6 +107,8 @@
     /* Al reproducir: ninguna capa del reproductor tapa la carátula */
     body.sonando #stream1, body.sonando #stream1 *:not(img), body.sonando #stream1 *::before, body.sonando #stream1 *::after { background-color: transparent !important; box-shadow: none !important; }
     body.sonando #stream1 .sin-degradado { background-image: none !important; }
+    /* Botón play neón y más grande */
+    body #stream1 .play-neon.play-neon { scale: 1.5; border-radius: 50%; color: #39ff14 !important; box-shadow: 0 0 8px #39ff14, 0 0 22px #39ff14, inset 0 0 10px rgba(57,255,20,.6) !important; filter: drop-shadow(0 0 8px #39ff14); cursor: pointer; position: relative; z-index: 2; }
   </style>
   <script>
     // Detecta play / pausa del reproductor
@@ -221,12 +223,18 @@
     function ponerCaratula() {
       const cabecera = document.getElementById("logoCabecera");
       if (cabecera.getAttribute("src") !== caratulaActual) cabecera.src = caratulaActual;
+      const ES_PLAY = /(^|[\s_-])(play|pause|playpause)($|[\s_-]|btn|button)|(btn|button)[_-]?play/i;
       document.querySelectorAll("#stream1 *").forEach((el) => {
+        const datos = [el.getAttribute("class"), el.id, el.getAttribute("title"), el.getAttribute("aria-label")].join(" ");
+        if (el.closest(".play-neon")) return;
+        if (ES_PLAY.test(datos)) { el.classList.add("play-neon"); return; }
         const esImg = el.tagName === "IMG";
         if (!el.dataset.caratula) {
           const conImagen = esImg || getComputedStyle(el).backgroundImage.includes("url(");
           const esLogo = esImg && el.getAttribute("src") === LOGO;
-          if (!conImagen || (!esLogo && (el.offsetWidth < 40 || el.offsetHeight < 40))) return;
+          const imagen = esImg ? el.getAttribute("src") || "" : getComputedStyle(el).backgroundImage;
+          const esPortada = imagen.includes(LOGO) || /art|cover|logo/i.test(datos);
+          if (!conImagen || !esPortada || (!esLogo && (el.offsetWidth < 40 || el.offsetHeight < 40))) return;
           el.dataset.caratula = "1";
         }
         if (esImg) {
@@ -237,7 +245,7 @@
         }
       });
     }
-    new MutationObserver(ponerCaratula).observe(document.getElementById("stream1"), { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "style"] });
+    new MutationObserver(ponerCaratula).observe(document.getElementById("stream1"), { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "style", "class"] });
 
     function mostrarFondo(url) {
       fondoCaratulaEl.style.backgroundImage = `url("${url || LOGO}")`;
