@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0e18">
+  <meta name="description" content="Radio Impacto Musical - Señal online 24/7, programación y comentarios en vivo.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Impacto Musical">
+  <title>Radio Impacto Musical</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/43SPPwy6/Logo-modified.png">
+  <link rel="apple-touch-icon" href="https://i.postimg.cc/43SPPwy6/Logo-modified.png">
+  <link rel="preconnect" href="https://html5players.mexiserver.com">
+  <link rel="preconnect" href="https://sp002.servidoresph.com:8048">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+  <link href="https://html5players.mexiserver.com/1/css/icast.min.css" rel="stylesheet">
+  <style>
+    :root { color-scheme: dark; --panel: rgba(10,14,24,.82); --borde: rgba(255,255,255,.16); --acento: #00e5ff; --texto: #f4f7fa; --suave: #b2c2d4; --campo-bg: rgba(5,8,15,.72); --card-bg: rgba(255,255,255,.04); --card-borde: rgba(255,255,255,.09); --divisor: rgba(255,255,255,.12); --sombra: 0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12); }
+    body.dia { color-scheme: light; --panel: rgba(255,255,255,.86); --borde: rgba(15,23,42,.14); --acento: #0077ff; --texto: #0f172a; --suave: #475569; --campo-bg: rgba(241,245,249,.92); --card-bg: rgba(15,23,42,.04); --card-borde: rgba(15,23,42,.10); --divisor: rgba(15,23,42,.12); --sombra: 0 24px 60px rgba(15,23,42,.18), inset 0 1px 0 rgba(255,255,255,.8); }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 72px 16px 28px; color: var(--texto); font-family: 'Outfit', Arial, sans-serif; background: linear-gradient(-45deg,#00c6ff,#0072ff,#8e2de2,#ff0080,#ff6a00); background-size: 400% 400%; animation: fondoColorido 16s ease infinite; transition: color .25s ease; }
+    body.dia { background: linear-gradient(-45deg,#7dd3fc,#93c5fd,#c4b5fd,#f9a8d4,#fdba74); background-size: 400% 400%; }
+    @keyframes fondoColorido { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+    .fondo-caratula { position: fixed; inset: 0; z-index: -2; background-position: center; background-size: cover; background-repeat: no-repeat; filter: blur(3px) saturate(1.2); transform: scale(1.03); opacity: 0; transition: opacity .9s ease, background-image .9s ease; pointer-events: none; }
+    .fondo-overlay { position: fixed; inset: 0; z-index: -1; background: rgba(6,10,20,.25); opacity: 0; transition: opacity .9s ease, background .25s ease; pointer-events: none; }
+    .fondo-caratula.visible, .fondo-overlay.visible { opacity: 1; }
+    body.dia .fondo-overlay { background: rgba(255,255,255,.18); }
+
+    .acciones-esquina { position: fixed; top: 18px; right: 18px; display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 16px; background: var(--panel); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid var(--borde); box-shadow: 0 12px 30px rgba(0,0,0,.35); z-index: 150; transition: background .25s ease, border-color .25s ease; }
+    .cabina { width: 100%; max-width: 540px; background: var(--panel); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid var(--borde); border-radius: 22px; padding: 24px 20px 18px; box-shadow: var(--sombra); transition: background .25s ease, border-color .25s ease; }
+    .cabina-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--divisor); }
+    .marca { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .marca img { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--acento); object-fit: cover; flex-shrink: 0; box-shadow: 0 0 12px rgba(0,229,255,.3); }
+    .marca-texto { min-width: 0; }
+    .marca-texto h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: .4px; line-height: 1.15; color: var(--texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .marca-texto span { display: block; font-size: 12px; color: var(--suave); margin-top: 2px; letter-spacing: .5px; }
+    .badge-vivo { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 999px; background: rgba(255,59,92,.18); border: 1px solid rgba(255,59,92,.55); color: #ff4d6d; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; flex-shrink: 0; }
+    .punto-vivo { width: 7px; height: 7px; border-radius: 50%; background: #ff3b5c; box-shadow: 0 0 8px #ff3b5c; animation: pulso 1.4s infinite ease-in-out; }
+    @keyframes pulso { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.75); } }
+
+    .btn-icono { width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--borde); background: var(--card-bg); color: var(--texto); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: border-color .2s, background .2s, transform .15s; }
+    .btn-icono:hover { border-color: var(--acento); background: rgba(0,229,255,.14); transform: translateY(-1px); }
+    .btn-instalar { display: none; border-radius: 12px; border: 1px solid rgba(0,229,255,.45); background: rgba(0,229,255,.14); color: var(--acento); font-family: inherit; font-size: 12px; font-weight: 800; padding: 0 11px; height: 38px; cursor: pointer; }
+    .btn-instalar.visible { display: inline-flex; align-items: center; justify-content: center; }
+    #stream1 { width: 100%; }
+
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity .22s ease; z-index: 200; }
+    .drawer-backdrop.abierto { opacity: 1; pointer-events: auto; }
+    .menu-despegable { position: fixed; top: 0; width: min(410px,100vw); height: 100vh; background: var(--panel); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); padding: 22px 18px 18px; display: flex; flex-direction: column; gap: 14px; transition: transform .26s cubic-bezier(.22,1,.36,1); z-index: 210; }
+    .menu-derecha { right: 0; border-left: 1px solid var(--borde); box-shadow: -20px 0 60px rgba(0,0,0,.45); transform: translateX(100%); }
+    .menu-izquierda { left: 0; border-right: 1px solid var(--borde); box-shadow: 20px 0 60px rgba(0,0,0,.45); transform: translateX(-100%); }
+    .menu-derecha.abierto, .menu-izquierda.abierto { transform: translateX(0); }
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--divisor); }
+    .drawer-header h2 { margin: 0; font-size: 18px; font-weight: 800; }
+    .drawer-header span { display: block; font-size: 12px; color: var(--suave); margin-top: 2px; }
+    .drawer-meta { display: flex; align-items: center; gap: 8px; }
+    .drawer-header .contador-pill, .contador-pill { padding: 5px 10px; border-radius: 999px; background: rgba(0,229,255,.14); border: 1px solid rgba(0,229,255,.45); color: var(--acento); font-size: 11px; font-weight: 700; }
+
+    .lista-programacion, .lista-comentarios { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+    .lista-programacion::-webkit-scrollbar, .lista-comentarios::-webkit-scrollbar { width: 6px; }
+    .lista-programacion::-webkit-scrollbar-thumb, .lista-comentarios::-webkit-scrollbar-thumb { background: rgba(0,229,255,.4); border-radius: 999px; }
+    .programa-item { background: var(--card-bg); border: 1px solid var(--card-borde); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+    .programa-item.aire { border-color: var(--acento); background: rgba(0,229,255,.12); }
+    .programa-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .programa-titulo { font-size: 14px; font-weight: 700; color: var(--texto); }
+    .drawer-header span.contador-pill { color: var(--acento); }
+    .programa-horario { font-size: 12px; color: var(--acento); font-weight: 700; white-space: nowrap; }
+    .programa-detalle { font-size: 12px; color: var(--suave); }
+    .comentario-item { background: var(--card-bg); border: 1px solid var(--card-borde); border-radius: 14px; padding: 10px 12px; }
+    .comentario-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 12px; }
+    .comentario-autor { color: var(--acento); font-weight: 700; }
+    .comentario-hora { color: var(--suave); font-size: 11px; }
+    .comentario-texto { margin: 0; font-size: 13.5px; line-height: 1.4; color: var(--texto); word-break: break-word; }
+    .estado-vacio { margin: auto; text-align: center; color: var(--suave); font-size: 13px; padding: 20px 8px; }
+
+    .form-comentario { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--divisor); }
+    .campo-input, .campo-textarea { width: 100%; border-radius: 12px; border: 1px solid var(--borde); background: var(--campo-bg); color: var(--texto); font-family: inherit; font-size: 13.5px; padding: 10px 12px; outline: none; transition: border-color .2s, box-shadow .2s; }
+    .campo-textarea { resize: none; min-height: 70px; }
+    .campo-input:focus, .campo-textarea:focus { border-color: var(--acento); box-shadow: 0 0 0 3px rgba(0,229,255,.16); }
+    .btn-enviar { border: none; border-radius: 12px; padding: 11px 14px; background: linear-gradient(135deg,#00e5ff,#0077ff); color: #05080f; font-family: inherit; font-size: 13.5px; font-weight: 800; letter-spacing: .4px; cursor: pointer; transition: transform .15s, filter .15s; }
+    .btn-enviar:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-enviar:disabled { opacity: .6; cursor: not-allowed; }
+    .estado-msg { min-height: 16px; font-size: 12px; color: var(--suave); }
+    .estado-msg.error { color: #ff4d6d; }
+    .estado-msg.ok { color: #10b981; }
+
+    @media (max-width: 460px) {
+      body { padding: 72px 12px 18px; }
+      .acciones-esquina { top: 12px; right: 12px; }
+      .cabina { padding: 18px 14px 14px; }
+      .marca-texto h1 { font-size: 16px; }
+      .badge-vivo { padding: 5px 8px; font-size: 10px; }
+    }
+
+    /* Modo reproduciendo: carátula nítida y reproductor transparente */
+    .cabina { transition: background .5s ease, border-color .5s ease, box-shadow .5s ease; }
+    body.sonando .fondo-caratula { filter: none; transform: none; }
+    body.sonando .cabina { --texto: #fff; --suave: #e2e8f0; color: #fff; background: rgba(0,0,0,.18); border-color: rgba(255,255,255,.22); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; text-shadow: 0 1px 4px rgba(0,0,0,.9); }
+    body.sonando #stream1, body.sonando #stream1 > *, body.sonando #stream1 > * > * { background-color: transparent !important; box-shadow: none !important; }
+    /* Fondo antes del play: negro a tono con el reproductor */
+    body, body.dia { background: radial-gradient(circle at 50% 40%, #121a2b 0%, #070a12 55%, #000 100%) fixed #000; animation: none; }
+    /* Al reproducir: ninguna capa del reproductor tapa la carátula */
+    body.sonando #stream1, body.sonando #stream1 *:not(img), body.sonando #stream1 *::before, body.sonando #stream1 *::after { background-color: transparent !important; box-shadow: none !important; }
+    body.sonando #stream1 .sin-degradado { background-image: none !important; }
+  </style>
+  <script>
+    // Detecta play / pausa del reproductor
+    (function () {
+      var playOriginal = HTMLMediaElement.prototype.play;
+      function avisar(on) { window.radioSonando = on; document.dispatchEvent(new Event("radio-estado")); }
+      HTMLMediaElement.prototype.play = function () {
+        var audio = this;
+        if (!audio.__vigilado) {
+          audio.__vigilado = true;
+          audio.addEventListener("playing", function () { avisar(true); });
+          ["pause", "ended", "emptied", "error"].forEach(function (ev) {
+            audio.addEventListener(ev, function () { avisar(false); });
+          });
+        }
+        return playOriginal.apply(audio, arguments);
+      };
+    })();
+    // Guarda el aviso de instalación apenas llegue
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      window.avisoInstalar = e;
+    });
+  </script>
+</head>
+<body>
+  <div class="fondo-caratula" id="fondoCaratula" aria-hidden="true"></div>
+  <div class="fondo-overlay" id="fondoOverlay" aria-hidden="true"></div>
+
+  <div class="acciones-esquina" aria-label="Controles rápidos">
+    <button type="button" class="btn-instalar" id="btnInstalar" title="Instalar aplicación">Instalar</button>
+    <button type="button" class="btn-icono" id="btnAbrirProgramacion" aria-label="Abrir programación" aria-expanded="false" aria-controls="menuProgramacion" title="Programación"><span aria-hidden="true">📅</span></button>
+    <button type="button" class="btn-icono" id="btnTema" aria-label="Cambiar entre día y noche" title="Cambiar día / noche"><span id="iconoTema" aria-hidden="true">☀️</span></button>
+    <button type="button" class="btn-icono" id="btnAbrirMenu" aria-label="Abrir menú de comentarios" aria-expanded="false" aria-controls="menuComentarios" title="Comentarios"><span aria-hidden="true">☰</span></button>
+  </div>
+
+  <main class="cabina">
+    <header class="cabina-header">
+      <div class="marca">
+        <img src="https://i.postimg.cc/43SPPwy6/Logo-modified.png" alt="Logo Radio Impacto Musical">
+        <div class="marca-texto">
+          <h1>Radio Impacto Musical</h1>
+          <span>Señal online 24/7</span>
+        </div>
+      </div>
+      <div class="badge-vivo"><span class="punto-vivo"></span>En vivo</div>
+    </header>
+    <div class="icast" id="stream1"></div>
+  </main>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <aside class="menu-despegable menu-izquierda" id="menuProgramacion" aria-label="Programación de la radio" aria-hidden="true">
+    <header class="drawer-header">
+      <div><h2>Programación</h2><span>Parrilla de la radio</span></div>
+      <div class="drawer-meta">
+        <span class="contador-pill" id="contadorProgramacion">0</span>
+        <button type="button" class="btn-icono" id="btnCerrarProgramacion" aria-label="Cerrar programación" title="Cerrar">✕</button>
+      </div>
+    </header>
+    <div class="lista-programacion" id="listaProgramacion">
+      <div class="estado-vacio">Sin programas cargados todavía.</div>
+    </div>
+    <div class="estado-msg" id="estadoProgramacion"></div>
+  </aside>
+
+  <aside class="menu-despegable menu-derecha" id="menuComentarios" aria-label="Menú de comentarios" aria-hidden="true">
+    <header class="drawer-header">
+      <div><h2>Comentarios</h2><span>Saludos y pedidos al aire</span></div>
+      <div class="drawer-meta">
+        <span class="contador-pill" id="contadorComentarios">0</span>
+        <button type="button" class="btn-icono" id="btnCerrarMenu" aria-label="Cerrar menú" title="Cerrar">✕</button>
+      </div>
+    </header>
+    <div class="lista-comentarios" id="listaComentarios">
+      <div class="estado-vacio">Cargando comentarios...</div>
+    </div>
+    <form class="form-comentario" id="formComentario">
+      <input type="text" class="campo-input" id="autorComentario" maxlength="40" placeholder="Tu nombre o apodo" required>
+      <textarea class="campo-textarea" id="textoComentario" maxlength="280" placeholder="Deja un saludo o pedido musical..." required></textarea>
+      <button type="submit" class="btn-enviar" id="btnEnviarComentario">Enviar comentario</button>
+      <div class="estado-msg" id="estadoComentario"></div>
+    </form>
+  </aside>
+
+  <script src="https://code.jquery.com/jquery-3.0.0.min.js"></script>
+  <script src="https://html5players.mexiserver.com/1/js/icast.min.js"></script>
+  <script>
+    // El reproductor se inicia primero, sin esperar a Supabase
+    $("#stream1").icast({
+      URL: "https://sp002.servidoresph.com:8048",
+      version: "2",
+      autoplay: false,
+      show_listeners: true,
+      artwork: true,
+      volume: 1,
+      logo: "https://i.postimg.cc/43SPPwy6/Logo-modified.png"
+    });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Fondo: carátula de la canción que suena (título del servidor + búsqueda en iTunes)
+    const fondoCaratulaEl = document.getElementById("fondoCaratula");
+    const fondoOverlayEl = document.getElementById("fondoOverlay");
+    let temaActual = "";
+
+    const LOGO = "https://i.postimg.cc/43SPPwy6/Logo-modified.png";
+
+    function mostrarFondo(url) {
+      fondoCaratulaEl.style.backgroundImage = `url("${url || LOGO}")`;
+    }
+
+    function actualizarModo() {
+      const on = !!window.radioSonando;
+      document.body.classList.toggle("sonando", on);
+      document.querySelectorAll("#stream1 *").forEach((el) => {
+        if (!on) el.classList.remove("sin-degradado");
+        else if (getComputedStyle(el).backgroundImage.includes("gradient")) el.classList.add("sin-degradado");
+      });
+      fondoCaratulaEl.classList.toggle("visible", on);
+      fondoOverlayEl.classList.toggle("visible", on);
+    }
+    document.addEventListener("radio-estado", actualizarModo);
+    mostrarFondo("");
+    actualizarModo();
+
+    function buscarCaratula(tema) {
+      const termino = tema.replace(/\(.*?\)|\[.*?\]/g, "").replace(/\s(feat\.?|ft\.?)\s.*?(?=\s-\s|$)/i, "").replace(" - ", " ");
+      $.ajax({ url: "https://itunes.apple.com/search", dataType: "jsonp", data: { term: termino, media: "music", limit: 1 } })
+        .done((r) => {
+          if (tema !== temaActual) return;
+          const art = r.results[0] && r.results[0].artworkUrl100;
+          if (!art) return mostrarFondo("");
+          const grande = art.replace("100x100", "600x600");
+          const img = new Image();
+          img.onload = () => { if (tema === temaActual) mostrarFondo(grande); };
+          img.src = grande;
+        });
+    }
+
+    function revisarTema() {
+      $.ajax({ url: "https://sp002.servidoresph.com:8048/stats?sid=1&json=1", dataType: "jsonp" })
+        .done((d) => {
+          if (!d.songtitle || d.songtitle === temaActual) return;
+          temaActual = d.songtitle;
+          buscarCaratula(temaActual);
+        });
+    }
+    revisarTema();
+    setInterval(revisarTema, 12000);
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    const btnInstalar = document.getElementById("btnInstalar");
+    const yaInstalada = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    if (!yaInstalada) btnInstalar.classList.add("visible");
+    btnInstalar.addEventListener("click", async () => {
+      const aviso = window.avisoInstalar;
+      if (aviso) {
+        aviso.prompt();
+        await aviso.userChoice;
+        window.avisoInstalar = null;
+        return;
+      }
+      const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      alert(esIOS
+        ? "En iPhone o iPad: toca Compartir y luego «Agregar a inicio»."
+        : "Abre el menú del navegador (⋮) y elige «Instalar app» o «Agregar a pantalla principal».");
+    });
+    window.addEventListener("appinstalled", () => btnInstalar.classList.remove("visible"));
+
+    const btnTema = document.getElementById("btnTema");
+    const iconoTema = document.getElementById("iconoTema");
+    const temaGuardado = localStorage.getItem("tema_radio");
+
+    function aplicarTema(esDia) {
+      document.body.classList.toggle("dia", esDia);
+      iconoTema.textContent = esDia ? "🌙" : "☀️";
+      localStorage.setItem("tema_radio", esDia ? "dia" : "noche");
+    }
+
+    aplicarTema(temaGuardado === "dia");
+    btnTema.addEventListener("click", () => aplicarTema(!document.body.classList.contains("dia")));
+
+    const btnAbrirProgramacion = document.getElementById("btnAbrirProgramacion");
+    const btnCerrarProgramacion = document.getElementById("btnCerrarProgramacion");
+    const menuProgramacion = document.getElementById("menuProgramacion");
+    const btnAbrirMenu = document.getElementById("btnAbrirMenu");
+    const btnCerrarMenu = document.getElementById("btnCerrarMenu");
+    const menuComentarios = document.getElementById("menuComentarios");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+
+    function cerrarMenus() {
+      menuProgramacion.classList.remove("abierto");
+      menuComentarios.classList.remove("abierto");
+      drawerBackdrop.classList.remove("abierto");
+      menuProgramacion.setAttribute("aria-hidden", "true");
+      menuComentarios.setAttribute("aria-hidden", "true");
+      btnAbrirProgramacion.setAttribute("aria-expanded", "false");
+      btnAbrirMenu.setAttribute("aria-expanded", "false");
+    }
+
+    function abrirMenu(cual) {
+      cerrarMenus();
+      drawerBackdrop.classList.add("abierto");
+      const esProg = cual === "programacion";
+      const menu = esProg ? menuProgramacion : menuComentarios;
+      menu.classList.add("abierto");
+      menu.setAttribute("aria-hidden", "false");
+      (esProg ? btnAbrirProgramacion : btnAbrirMenu).setAttribute("aria-expanded", "true");
+    }
+
+    btnAbrirProgramacion.addEventListener("click", () => abrirMenu("programacion"));
+    btnCerrarProgramacion.addEventListener("click", cerrarMenus);
+    btnAbrirMenu.addEventListener("click", () => abrirMenu("comentarios"));
+    btnCerrarMenu.addEventListener("click", cerrarMenus);
+    drawerBackdrop.addEventListener("click", cerrarMenus);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") cerrarMenus();
+    });
+
+    const SUPABASE_URL = "https://afozvtnkbofucqczuine.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_XcCWf09BhGjj7O4TsMPOnw_Zv_oF1MW";
+    const TABLA_COMENTARIOS = "comentarios_radio";
+    const TABLA_PROGRAMACION = "programacion_radio";
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const listaProgEl = document.getElementById("listaProgramacion");
+    const contadorProgEl = document.getElementById("contadorProgramacion");
+    const estadoProgEl = document.getElementById("estadoProgramacion");
+
+    function crear(etiqueta, clase, texto) {
+      const el = document.createElement(etiqueta);
+      el.className = clase;
+      if (texto !== undefined) el.textContent = texto;
+      return el;
+    }
+
+    function renderProgramacion(programas) {
+      contadorProgEl.textContent = String(programas.length);
+      if (!programas.length) {
+        listaProgEl.innerHTML = '<div class="estado-vacio">Sin programas cargados todavía.</div>';
+        return;
+      }
+      listaProgEl.innerHTML = "";
+      for (const prog of programas) {
+        const card = crear("article", `programa-item${prog.al_aire ? " aire" : ""}`);
+        const top = crear("div", "programa-top");
+        top.append(crear("span", "programa-titulo", prog.titulo), crear("span", "programa-horario", prog.horario));
+        card.append(top);
+        const partes = [prog.locutor, prog.dia_semana, prog.al_aire ? "Al aire" : ""].filter(Boolean);
+        if (partes.length) card.append(crear("span", "programa-detalle", partes.join(" · ")));
+        listaProgEl.appendChild(card);
+      }
+    }
+
+    async function cargarProgramacion() {
+      const { data, error } = await db
+        .from(TABLA_PROGRAMACION)
+        .select("id, titulo, horario, locutor, dia_semana, orden, al_aire")
+        .order("orden", { ascending: true })
+        .order("id", { ascending: true });
+      if (error) {
+        estadoProgEl.textContent = `Error al cargar programación: ${error.message}`;
+        estadoProgEl.className = "estado-msg error";
+        renderProgramacion([]);
+        return;
+      }
+      estadoProgEl.textContent = "";
+      estadoProgEl.className = "estado-msg";
+      renderProgramacion(data || []);
+    }
+
+    const listaEl = document.getElementById("listaComentarios");
+    const contadorEl = document.getElementById("contadorComentarios");
+    const formEl = document.getElementById("formComentario");
+    const autorEl = document.getElementById("autorComentario");
+    const textoEl = document.getElementById("textoComentario");
+    const btnEnviarEl = document.getElementById("btnEnviarComentario");
+    const estadoEl = document.getElementById("estadoComentario");
+    const comentarios = [];
+
+    function setEstado(msg, tipo = "") {
+      estadoEl.textContent = msg;
+      estadoEl.className = `estado-msg ${tipo}`.trim();
+    }
+
+    function formatearHora(iso) {
+      try {
+        return new Intl.DateTimeFormat("es-CL", { hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+      } catch {
+        return "";
+      }
+    }
+
+    function renderComentarios() {
+      contadorEl.textContent = String(comentarios.length);
+      if (!comentarios.length) {
+        listaEl.innerHTML = '<div class="estado-vacio">Aún no hay comentarios. ¡Sé el primero en saludar!</div>';
+        return;
+      }
+      listaEl.innerHTML = "";
+      for (const item of comentarios) {
+        const card = crear("article", "comentario-item");
+        const meta = crear("div", "comentario-meta");
+        meta.append(crear("span", "comentario-autor", item.autor), crear("span", "comentario-hora", formatearHora(item.created_at)));
+        card.append(meta, crear("p", "comentario-texto", item.mensaje));
+        listaEl.appendChild(card);
+      }
+    }
+
+    function agregarComentario(nuevo) {
+      if (nuevo && !comentarios.some((c) => c.id === nuevo.id)) {
+        comentarios.unshift(nuevo);
+        renderComentarios();
+      }
+    }
+
+    async function cargarComentarios() {
+      const { data, error } = await db
+        .from(TABLA_COMENTARIOS)
+        .select("id, autor, mensaje, created_at")
+        .order("created_at", { ascending: false })
+        .limit(40);
+      if (error) {
+        setEstado(`Error al cargar: ${error.message}`, "error");
+        renderComentarios();
+        return;
+      }
+      comentarios.splice(0, comentarios.length, ...(data || []));
+      renderComentarios();
+    }
+
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const autor = autorEl.value.trim();
+      const mensaje = textoEl.value.trim();
+      if (!autor || !mensaje) return;
+
+      btnEnviarEl.disabled = true;
+      setEstado("Enviando...");
+
+      const { data, error } = await db
+        .from(TABLA_COMENTARIOS)
+        .insert({ autor, mensaje })
+        .select("id, autor, mensaje, created_at")
+        .single();
+
+      btnEnviarEl.disabled = false;
+
+      if (error) {
+        setEstado(`Error al enviar: ${error.message}`, "error");
+        return;
+      }
+      agregarComentario(data);
+      textoEl.value = "";
+      setEstado("Comentario publicado.", "ok");
+    });
+
+    db.channel("public:comentarios_radio")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: TABLA_COMENTARIOS }, (payload) => agregarComentario(payload.new))
+      .subscribe();
+
+    cargarProgramacion();
+    cargarComentarios();
+  </script>
+</body>
+</html>
