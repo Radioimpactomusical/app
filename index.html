@@ -47,7 +47,7 @@
     .btn-icono:hover { border-color: var(--acento); background: rgba(0,229,255,.14); transform: translateY(-1px); }
     .btn-instalar { display: none; border-radius: 12px; border: 1px solid rgba(0,229,255,.45); background: rgba(0,229,255,.14); color: var(--acento); font-family: inherit; font-size: 12px; font-weight: 800; padding: 0 11px; height: 38px; cursor: pointer; }
     .btn-instalar.visible { display: inline-flex; align-items: center; justify-content: center; }
-    #stream1 { width: 100%; }
+    #stream1 { width: 100%; margin-top: 18px; }
 
     .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity .22s ease; z-index: 200; }
     .drawer-backdrop.abierto { opacity: 1; pointer-events: auto; }
@@ -108,7 +108,7 @@
     body.sonando #stream1, body.sonando #stream1 *:not(img), body.sonando #stream1 *::before, body.sonando #stream1 *::after { background-color: transparent !important; box-shadow: none !important; }
     body.sonando #stream1 .sin-degradado { background-image: none !important; }
     /* Botón play neón y más grande */
-    body #stream1 .play-neon.play-neon { scale: 1.5; border-radius: 50%; color: #39ff14 !important; box-shadow: 0 0 8px #39ff14, 0 0 22px #39ff14, inset 0 0 10px rgba(57,255,20,.6) !important; filter: drop-shadow(0 0 8px #39ff14); cursor: pointer; position: relative; z-index: 2; }
+    body #stream1 .play-neon.play-neon { scale: 1.2; border-radius: 50%; color: #1f51ff !important; box-shadow: 0 0 8px #1f51ff, 0 0 22px #1f51ff, inset 0 0 10px rgba(31,81,255,.6) !important; filter: drop-shadow(0 0 8px #1f51ff); cursor: pointer; }
   </style>
   <script>
     // Detecta play / pausa del reproductor
