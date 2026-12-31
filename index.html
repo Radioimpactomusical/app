@@ -48,7 +48,6 @@
     .btn-instalar { display: none; border-radius: 12px; border: 1px solid rgba(0,229,255,.45); background: rgba(0,229,255,.14); color: var(--acento); font-family: inherit; font-size: 12px; font-weight: 800; padding: 0 11px; height: 38px; cursor: pointer; }
     .btn-instalar.visible { display: inline-flex; align-items: center; justify-content: center; }
     #stream1 { width: 100%; }
-    .caratula { display: block; width: min(100%, 260px); aspect-ratio: 1; object-fit: cover; margin: 0 auto 16px; border-radius: 16px; border: 1px solid var(--borde); box-shadow: 0 12px 30px rgba(0,0,0,.45); }
 
     .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity .22s ease; z-index: 200; }
     .drawer-backdrop.abierto { opacity: 1; pointer-events: auto; }
@@ -147,7 +146,7 @@
   <main class="cabina">
     <header class="cabina-header">
       <div class="marca">
-        <img src="https://i.postimg.cc/43SPPwy6/Logo-modified.png" alt="Logo Radio Impacto Musical">
+        <img src="https://i.postimg.cc/43SPPwy6/Logo-modified.png" alt="Logo Radio Impacto Musical" id="logoCabecera">
         <div class="marca-texto">
           <h1>Radio Impacto Musical</h1>
           <span>Señal online 24/7</span>
@@ -155,7 +154,6 @@
       </div>
       <div class="badge-vivo"><span class="punto-vivo"></span>En vivo</div>
     </header>
-    <img class="caratula" id="caratula" src="https://i.postimg.cc/43SPPwy6/Logo-modified.png" alt="Carátula de la canción que suena">
     <div class="icast" id="stream1"></div>
   </main>
 
@@ -217,9 +215,34 @@
 
     const LOGO = "https://i.postimg.cc/43SPPwy6/Logo-modified.png";
 
+    let caratulaActual = LOGO;
+
+    // Pone la carátula donde aparece el logo (cabecera y reproductor)
+    function ponerCaratula() {
+      const cabecera = document.getElementById("logoCabecera");
+      if (cabecera.getAttribute("src") !== caratulaActual) cabecera.src = caratulaActual;
+      document.querySelectorAll("#stream1 *").forEach((el) => {
+        const esImg = el.tagName === "IMG";
+        if (!el.dataset.caratula) {
+          const conImagen = esImg || getComputedStyle(el).backgroundImage.includes("url(");
+          const esLogo = esImg && el.getAttribute("src") === LOGO;
+          if (!conImagen || (!esLogo && (el.offsetWidth < 40 || el.offsetHeight < 40))) return;
+          el.dataset.caratula = "1";
+        }
+        if (esImg) {
+          if (el.getAttribute("src") !== caratulaActual) el.src = caratulaActual;
+        } else if (!el.style.backgroundImage.includes(caratulaActual)) {
+          el.style.setProperty("background-image", `url("${caratulaActual}")`, "important");
+          el.style.backgroundSize = "cover";
+        }
+      });
+    }
+    new MutationObserver(ponerCaratula).observe(document.getElementById("stream1"), { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "style"] });
+
     function mostrarFondo(url) {
       fondoCaratulaEl.style.backgroundImage = `url("${url || LOGO}")`;
-      document.getElementById("caratula").src = url || LOGO;
+      caratulaActual = url || LOGO;
+      ponerCaratula();
     }
 
     function actualizarModo() {
@@ -227,7 +250,7 @@
       document.body.classList.toggle("sonando", on);
       document.querySelectorAll("#stream1 *").forEach((el) => {
         if (!on) el.classList.remove("sin-degradado");
-        else if (getComputedStyle(el).backgroundImage.includes("gradient")) el.classList.add("sin-degradado");
+        else if (!el.dataset.caratula && getComputedStyle(el).backgroundImage.includes("gradient")) el.classList.add("sin-degradado");
       });
       fondoCaratulaEl.classList.toggle("visible", on);
       fondoOverlayEl.classList.toggle("visible", on);
