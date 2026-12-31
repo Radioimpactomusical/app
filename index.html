@@ -107,24 +107,23 @@
     /* Al reproducir: ninguna capa del reproductor tapa la carátula */
     body.sonando #stream1, body.sonando #stream1 *:not(img), body.sonando #stream1 *::before, body.sonando #stream1 *::after { background-color: transparent !important; box-shadow: none !important; }
     body.sonando #stream1 .sin-degradado { background-image: none !important; }
-    /* Botón play al color del reproductor con resplandor morado */
+    /* Botón play mismo estilo que el badge "En vivo" (sin neón) */
     body #stream1 .play-neon.play-neon,
-    body #stream1 .play-neon.play-neon * {
-      color: #c084fc !important;
-      fill: #c084fc !important;
-      stroke: #c084fc !important;
+    body #stream1 .play-neon.play-neon *,
+    body.sonando #stream1 .play-neon.play-neon,
+    body.sonando #stream1 .play-neon.play-neon * {
+      color: #ff4d6d !important;
+      fill: #ff4d6d !important;
+      stroke: #ff4d6d !important;
     }
-    body #stream1 .play-neon.play-neon {
+    body #stream1 .play-neon.play-neon,
+    body.sonando #stream1 .play-neon.play-neon {
       scale: 1.2;
       border-radius: 50%;
-      background-color: #070a12 !important;
-      border: 1.5px solid #a855f7 !important;
-      box-shadow:
-        0 0 8px #a855f7,
-        0 0 22px rgba(168, 85, 247, 0.85),
-        0 0 36px rgba(142, 45, 226, 0.55),
-        inset 0 0 10px rgba(168, 85, 247, 0.45) !important;
-      filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.85)) !important;
+      background-color: rgba(255,59,92,.18) !important;
+      border: 1px solid rgba(255,59,92,.55) !important;
+      box-shadow: none !important;
+      filter: none !important;
       cursor: pointer;
     }
   </style>
@@ -533,4 +532,3 @@
   </script>
 </body>
 </html>
-```[cite: 1]
